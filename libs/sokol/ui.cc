@@ -147,8 +147,8 @@ ui_texture_t ui_create_texture(int w, int h) {
         sg_make_image({
             .width = w,
             .height = h,
-            .usage = SG_USAGE_STREAM,
             .pixel_format = SG_PIXELFORMAT_RGBA8,
+            .usage.stream_update = true,
         }),
         state.nearest_sampler);
 }

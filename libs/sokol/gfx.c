@@ -124,7 +124,7 @@ static void gfx_init_images_and_pass(void) {
         .width = state.fb.dim.width,
         .height = state.fb.dim.height,
         .pixel_format = SG_PIXELFORMAT_R8,
-        .usage = SG_USAGE_STREAM,
+        .usage.stream_update = true
     });
 
     // a sampler for sampling the emulators raw pixel data
@@ -138,7 +138,7 @@ static void gfx_init_images_and_pass(void) {
     // 2x-upscaling render target texture, sampler and pass
     assert((state.offscreen.view.width > 0) && (state.offscreen.view.height > 0));
     state.offscreen.img = sg_make_image(&(sg_image_desc){
-        .render_target = true,
+        .usage.render_attachment = true,
         .width = 2 * state.offscreen.view.width,
         .height = 2 * state.offscreen.view.height,
         .sample_count = 1,
@@ -216,8 +216,8 @@ void gfx_init(const gfx_desc_t* desc) {
     state.fb.pal_img = sg_make_image(&(sg_image_desc){
         .width = 256,
         .height = 1,
-        .usage = SG_USAGE_STREAM,
-        .pixel_format = SG_PIXELFORMAT_RGBA8
+        .pixel_format = SG_PIXELFORMAT_RGBA8,
+        .usage.stream_update = true,
     });
 
     state.offscreen.pass_action = (sg_pass_action) {
