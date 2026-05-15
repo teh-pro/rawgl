@@ -42,8 +42,8 @@ jobs:
         - name: zip
           working-directory: ./.fibs/dist/macos-ninja-release
           run:  |
-            zip -r raw.zip mo5.app
-            zip -r raw-ui.zip mo5-ui.app
+            zip -r raw.zip raw.app
+            zip -r raw-ui.zip raw-ui.app
         - name: Upload raw macOS package to release
           uses: svenstaro/upload-release-action@v2
           if: startsWith(github.ref, 'refs/tags/v')
