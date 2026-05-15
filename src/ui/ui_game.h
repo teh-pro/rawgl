@@ -976,7 +976,9 @@ void ui_game_init(ui_game_t* ui, const ui_game_desc_t* ui_desc) {
         ui->video.w = 562;
         ui->video.h = 568;
         for(int i=0; i<4; i++) {
-            ui->video.tex_fb[i] = ui->video.texture_cbs.create_cb(GAME_WIDTH, GAME_HEIGHT);
+            char label[32];
+            snprintf(label, sizeof(label), "video_fb_%d", i);
+            ui->video.tex_fb[i] = ui->video.texture_cbs.create_cb(GAME_WIDTH, GAME_HEIGHT, label);
         }
     }
     {
@@ -1003,8 +1005,8 @@ void ui_game_init(ui_game_t* ui, const ui_game_desc_t* ui_desc) {
         desc.h = GAME_HEIGHT + 20;
         ui_display_init(&ui->display, &desc);
     }
-    ui->res.tex_bmp = ui->video.texture_cbs.create_cb(GAME_WIDTH, GAME_HEIGHT);
-    ui->res.tex_fb = ui->video.texture_cbs.create_cb(GAME_WIDTH, GAME_HEIGHT);
+    ui->res.tex_bmp = ui->video.texture_cbs.create_cb(GAME_WIDTH, GAME_HEIGHT, "res_bitmap");
+    ui->res.tex_fb = ui->video.texture_cbs.create_cb(GAME_WIDTH, GAME_HEIGHT, "res_fb");
     ui->audio.sample_buffer = ui->game->audio.sample_buffer;
     ui->audio.num_samples = &ui->game->audio.num_samples;
 }

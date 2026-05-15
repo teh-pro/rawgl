@@ -146,6 +146,7 @@ static void app_init(void) {
     gfx_init(&(gfx_desc_t){
         .display_info = game_display_info(&state.game),
         #ifdef GAME_USE_UI
+            .init_extra_cb = ui_preinit,
             .draw_extra_cb = ui_draw,
         #endif
     });
