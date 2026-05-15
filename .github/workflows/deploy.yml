@@ -17,6 +17,7 @@ jobs:
         run: |
           ./fibs config emsc-ninja-release
           ./fibs build raw-ui
+          cp ./dist/aw_demo.zip .fibs/dist/emsc-ninja-release/
       - name: upload-artifact
         uses: actions/upload-artifact@main
         with:
