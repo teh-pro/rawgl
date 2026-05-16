@@ -31,7 +31,7 @@ jobs:
       - uses: actions/checkout@main
         with:
           repository: scemino/raw_wp
-          token: ${{ secrets.GH_DEPLOY }}
+          token: ${{ secrets.GHACTION_PUSH }}
       - uses: actions/download-artifact@main
         with:
           name: webpage
