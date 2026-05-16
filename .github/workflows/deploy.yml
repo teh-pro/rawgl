@@ -5,7 +5,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@main
+      - uses: actions/checkout@v4
       - uses: ashutoshvarma/setup-ninja@master
       - uses: denoland/setup-deno@v2
       - name: prepare
@@ -19,23 +19,25 @@ jobs:
           ./fibs build raw-ui
           cp ./dist/aw_demo.zip .fibs/dist/emsc-ninja-release/
       - name: upload-artifact
-        uses: actions/upload-artifact@main
+        uses: actions/upload-artifact@v4
         with:
           name: webpage
           path: .fibs/dist/emsc-ninja-release
           retention-days: 1
+
   deploy:
     needs: build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@main
+      - uses: actions/checkout@v4
         with:
           repository: scemino/raw_wp
           token: ${{ secrets.GHACTION_PUSH }}
-      - uses: actions/download-artifact@main
+          ref: main
+      - uses: actions/download-artifact@v4
         with:
           name: webpage
-      - name: "commit and push"
+      - name: commit and push
         run: |
           git config user.email "none"
           git config user.name "GH Action"
