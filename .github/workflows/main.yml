@@ -13,18 +13,24 @@ jobs:
         with:
           submodules: recursive
 
+      - name: Setup Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
       - name: Setup MSVC (Visual Studio C++ Compiler)
         uses: ilammy/msvc-dev-cmd@v1
 
       - name: Configure and Build with fibs
         run: |
+          .\fibs.cmd list configs
           .\fibs.cmd config win64-msvc-release
           .\fibs.cmd build win64-msvc-release
 
       - name: Collect EXE
         run: |
           mkdir release
-          Get-ChildItem -Path build,dist,fips-deploy,fibs-deploy -Recurse -Filter *.exe -ErrorAction SilentlyContinue | Copy-Item -Destination release\
+          Get-ChildItem -Path . -Recurse -Filter *.exe -ErrorAction SilentlyContinue | Where-Object { $_.FullName -notmatch '\\(fibs|tools)\\' } | Copy-Item -Destination release\
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
