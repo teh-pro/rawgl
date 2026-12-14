@@ -46,8 +46,8 @@ jobs:
 
       - name: Collect EXE
         run: |
-          mkdir release
-          Get-ChildItem -Path . -Recurse -Filter *.exe -ErrorAction SilentlyContinue | Where-Object { $_.FullName -notmatch '\\(fibs|tools)\\' } | Copy-Item -Destination release\
+          New-Item -ItemType Directory -Force -Path release | Out-Null
+          Get-ChildItem -Path .fibs -Recurse -Filter *.exe | Where-Object { $_.FullName -notmatch '\\(CMakeFiles|imports|tools)\\' } | Copy-Item -Destination release\
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
