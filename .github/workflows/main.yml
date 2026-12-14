@@ -24,7 +24,7 @@ jobs:
       - name: Configure and Build with fibs
         run: |
           .\fibs.cmd config win-msvc-release
-          .\fibs.cmd build win-msvc-release
+          .\fibs.cmd build
 
       - name: Collect EXE
         run: |
