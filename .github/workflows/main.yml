@@ -21,10 +21,14 @@ jobs:
       - name: Setup MSVC (Visual Studio C++ Compiler)
         uses: ilammy/msvc-dev-cmd@v1
 
-      - name: Configure and Build with fibs
+      -       - name: Configure and Build with fibs
         run: |
           .\fibs.cmd config win-msvc-release
-          .\fibs.cmd build
+          .\fibs.cmd build 2>&1 | Tee-Object -FilePath build.log
+          if ($LASTEXITCODE -ne 0) {
+            Select-String -Path build.log -Pattern "error "
+            exit 1
+          }
 
       - name: Collect EXE
         run: |
