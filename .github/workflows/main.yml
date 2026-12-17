@@ -15,10 +15,10 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Setup Node.js for fibs
-        uses: actions/setup-node@v4
+      - name: Setup Deno for fibs
+        uses: denoland/setup-deno@v2
         with:
-          node-version: '20'
+          deno-version: v2.x
 
       - name: Install 32-bit MinGW-w64 cross-compiler
         run: |
@@ -41,15 +41,14 @@ jobs:
       - name: Configure and build Win32 binary via fibs
         run: |
           chmod +x ./fibs
-          ./fibs list || true
-          ./fibs config --name win32-release --toolchain "$PWD/win32-mingw.cmake" --build-type Release || \
-          cmake -B build-win32 -G Ninja -DCMAKE_TOOLCHAIN_FILE="$PWD/win32-mingw.cmake" -DCMAKE_BUILD_TYPE=Release
-          ./fibs build || cmake --build build-win32
+          ./fibs list
+          ./fibs config --name win32-release --toolchain "$PWD/win32-mingw.cmake" --build-type Release
+          ./fibs build
 
       - name: Package Win32 executable
         run: |
           mkdir -p dist-win7
-          find . -maxdepth 5 -type f -name "*.exe" ! -path "./dist-win7/*" -exec cp {} dist-win7/ \;
+          find . -maxdepth 6 -type f -name "*.exe" ! -path "./dist-win7/*" -exec cp {} dist-win7/ \;
           ls -la dist-win7/
 
       - name: Upload Win32 Build Artifact
