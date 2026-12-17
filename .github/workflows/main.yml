@@ -39,13 +39,16 @@ jobs:
           EOF
 
       - name: Configure and build Win32 binary via fibs
-        env:
-          CMAKE_TOOLCHAIN_FILE: "${{ github.workspace }}/win32-mingw.cmake"
         run: |
           chmod +x ./fibs
-          ./fibs help config
-          ./fibs config win32-mingw-release || ./fibs config --help
-          ./fibs build
+          ./fibs list configs || true
+          ./fibs config || true
+          GEN_DIR=$(find .fibs -maxdepth 3 -name "CMakeLists.txt" -exec dirname {} \; | head -n 1)
+          echo "Generated CMakeLists.txt directory: $GEN_DIR"
+          cmake -S "$GEN_DIR" -B build-win32 -G Ninja \
+            -DCMAKE_TOOLCHAIN_FILE="$PWD/win32-mingw.cmake" \
+            -DCMAKE_BUILD_TYPE=Release
+          cmake --build build-win32
 
       - name: Package Win32 executable
         run: |
