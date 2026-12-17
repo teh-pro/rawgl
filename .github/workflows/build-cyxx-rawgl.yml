@@ -14,10 +14,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
 
-      - name: Install 32-bit MinGW-w64 cross-compiler and zlib
+      - name: Install 32-bit MinGW-w64 cross-compiler, CMake, and zlib
         run: |
           sudo apt-get update
-          sudo apt-get install -y gcc-mingw-w64-i686 g++-mingw-w64-i686 libz-mingw-w64-dev make
+          sudo apt-get install -y gcc-mingw-w64-i686 g++-mingw-w64-i686 libz-mingw-w64-dev cmake make
 
       - name: Download 32-bit SDL2 2.30.11 and SDL2_mixer 2.8.0 MinGW SDKs
         run: |
@@ -29,20 +29,33 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
 
+      - name: Build static 32-bit libmt32emu
+        run: |
+          gh repo clone munt/munt deps/munt-src -- --depth 1
+          cmake -S deps/munt-src/mt32emu -B deps/mt32emu-build \
+            -DCMAKE_SYSTEM_NAME=Windows \
+            -DCMAKE_C_COMPILER=i686-w64-mingw32-gcc \
+            -DCMAKE_CXX_COMPILER=i686-w64-mingw32-g++ \
+            -Dmt32emu_SHARED=OFF \
+            -DCMAKE_INSTALL_PREFIX="$PWD/deps/mt32emu-win32"
+          cmake --build deps/mt32emu-build --target install
+        env:
+          GH_TOKEN: ${{ github.token }}
+
       - name: Compile Win32 rawgl.exe using cyxx/rawgl Makefile
         run: |
           SDL2_DIR="${{ github.workspace }}/deps/SDL2-2.30.11/i686-w64-mingw32"
           MIXER_DIR="${{ github.workspace }}/deps/SDL2_mixer-devel-2.8.0/i686-w64-mingw32"
           [ -d "$MIXER_DIR" ] || MIXER_DIR="${{ github.workspace }}/deps/SDL2_mixer-2.8.0/i686-w64-mingw32"
+          MT32_DIR="${{ github.workspace }}/deps/mt32emu-win32"
           export PATH="$SDL2_DIR/bin:$PATH"
           sed -i 's|/usr/local|/nonexistent|g' "$SDL2_DIR/bin/sdl2-config" || true
           sed -i "s|^prefix=.*|prefix=$SDL2_DIR|" "$SDL2_DIR/bin/sdl2-config"
           cd src-cyxx
-          cat Makefile
           make CXX=i686-w64-mingw32-g++ \
-            CXXFLAGS="-O2 -Wall -D_WIN32_WINNT=0x0601 -DWINVER=0x0601 -DUSE_ZLIB -I. -I/usr/i686-w64-mingw32/include $(sdl2-config --cflags) -I$MIXER_DIR/include/SDL2" \
-            LDFLAGS="-static-libgcc -static-libstdc++ -L/usr/i686-w64-mingw32/lib -L$MIXER_DIR/lib" \
-            LIBS="$(sdl2-config --libs) -lSDL2_mixer -lopengl32 -Wl,-Bstatic -lz -Wl,-Bdynamic"
+            CXXFLAGS="-O2 -Wall -D_WIN32_WINNT=0x0601 -DWINVER=0x0601 -DUSE_ZLIB -I. -I/usr/i686-w64-mingw32/include $(sdl2-config --cflags) -I$MIXER_DIR/include/SDL2 -I$MT32_DIR/include" \
+            LDFLAGS="-static-libgcc -static-libstdc++ -L/usr/i686-w64-mingw32/lib -L$MIXER_DIR/lib -L$MT32_DIR/lib" \
+            LIBS="$(sdl2-config --libs) -lSDL2_mixer -lopengl32 -Wl,-Bstatic -lmt32emu -lz -Wl,-Bdynamic"
 
       - name: Package Win32 executable and SDL2 DLLs
         run: |
@@ -56,3 +69,4 @@ jobs:
         with:
           name: cyxx-rawgl-gh-sdl2-win32
           path: dist/
+
