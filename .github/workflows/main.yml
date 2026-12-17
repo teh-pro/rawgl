@@ -39,10 +39,12 @@ jobs:
           EOF
 
       - name: Configure and build Win32 binary via fibs
+        env:
+          CMAKE_TOOLCHAIN_FILE: "${{ github.workspace }}/win32-mingw.cmake"
         run: |
           chmod +x ./fibs
-          ./fibs list
-          ./fibs config --name win32-release --toolchain "$PWD/win32-mingw.cmake" --build-type Release
+          ./fibs help config
+          ./fibs config win32-mingw-release || ./fibs config --help
           ./fibs build
 
       - name: Package Win32 executable
