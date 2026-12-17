@@ -29,7 +29,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
 
-      - name: Compile Win32 rawgl.exe for Windows 7
+      - name: Compile Win32 rawgl.exe using cyxx/rawgl Makefile
         run: |
           SDL2_DIR="${{ github.workspace }}/deps/SDL2-2.30.11/i686-w64-mingw32"
           MIXER_DIR="${{ github.workspace }}/deps/SDL2_mixer-devel-2.8.0/i686-w64-mingw32"
@@ -38,17 +38,16 @@ jobs:
           sed -i 's|/usr/local|/nonexistent|g' "$SDL2_DIR/bin/sdl2-config" || true
           sed -i "s|^prefix=.*|prefix=$SDL2_DIR|" "$SDL2_DIR/bin/sdl2-config"
           cd src-cyxx
-          i686-w64-mingw32-g++ -O2 -Wall -D_WIN32_WINNT=0x0601 -DWINVER=0x0601 -DUSE_ZLIB -I. \
-            -I/usr/i686-w64-mingw32/include $(sdl2-config --cflags) -I"$MIXER_DIR/include/SDL2" \
-            *.cpp -static-libgcc -static-libstdc++ \
-            -L/usr/i686-w64-mingw32/lib -L"$MIXER_DIR/lib" $(sdl2-config --libs) \
-            -lSDL2_mixer -lopengl32 -Wl,-Bstatic -lz -Wl,-Bdynamic \
-            -o rawgl.exe
+          cat Makefile
+          make CXX=i686-w64-mingw32-g++ \
+            CXXFLAGS="-O2 -Wall -D_WIN32_WINNT=0x0601 -DWINVER=0x0601 -DUSE_ZLIB -I. -I/usr/i686-w64-mingw32/include $(sdl2-config --cflags) -I$MIXER_DIR/include/SDL2" \
+            LDFLAGS="-static-libgcc -static-libstdc++ -L/usr/i686-w64-mingw32/lib -L$MIXER_DIR/lib" \
+            LIBS="$(sdl2-config --libs) -lSDL2_mixer -lopengl32 -Wl,-Bstatic -lz -Wl,-Bdynamic"
 
       - name: Package Win32 executable and SDL2 DLLs
         run: |
           mkdir -p dist
-          cp src-cyxx/rawgl.exe dist/
+          if [ -f src-cyxx/rawgl.exe ]; then cp src-cyxx/rawgl.exe dist/; elif [ -f src-cyxx/rawgl ]; then cp src-cyxx/rawgl dist/rawgl.exe; fi
           cp deps/SDL2-2.30.11/i686-w64-mingw32/bin/SDL2.dll dist/
           cp deps/SDL2_mixer*/i686-w64-mingw32/bin/*.dll dist/
 
