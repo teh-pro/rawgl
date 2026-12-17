@@ -1,0 +1,59 @@
+name: Build Win7 Win32 RawGL
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ master ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Setup Node.js for fibs
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install 32-bit MinGW-w64 cross-compiler
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-mingw-w64-i686 g++-mingw-w64-i686 cmake ninja-build
+
+      - name: Create Win32 MinGW CMake toolchain
+        run: |
+          cat << 'EOF' > win32-mingw.cmake
+          set(CMAKE_SYSTEM_NAME Windows)
+          set(CMAKE_SYSTEM_PROCESSOR i686)
+          set(CMAKE_C_COMPILER i686-w64-mingw32-gcc)
+          set(CMAKE_CXX_COMPILER i686-w64-mingw32-g++)
+          set(CMAKE_RC_COMPILER i686-w64-mingw32-windres)
+          set(CMAKE_C_FLAGS_INIT "-D_WIN32_WINNT=0x0601 -DWINVER=0x0601")
+          set(CMAKE_CXX_FLAGS_INIT "-D_WIN32_WINNT=0x0601 -DWINVER=0x0601")
+          set(CMAKE_EXE_LINKER_FLAGS_INIT "-static-libgcc -static-libstdc++")
+          EOF
+
+      - name: Configure and build Win32 binary via fibs
+        run: |
+          chmod +x ./fibs
+          ./fibs list || true
+          ./fibs config --name win32-release --toolchain "$PWD/win32-mingw.cmake" --build-type Release || \
+          cmake -B build-win32 -G Ninja -DCMAKE_TOOLCHAIN_FILE="$PWD/win32-mingw.cmake" -DCMAKE_BUILD_TYPE=Release
+          ./fibs build || cmake --build build-win32
+
+      - name: Package Win32 executable
+        run: |
+          mkdir -p dist-win7
+          find . -maxdepth 5 -type f -name "*.exe" ! -path "./dist-win7/*" -exec cp {} dist-win7/ \;
+          ls -la dist-win7/
+
+      - name: Upload Win32 Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rawgl-sokol-win32
+          path: dist-win7/
