@@ -52,10 +52,10 @@ jobs:
           sed -i 's|/usr/local|/nonexistent|g' "$SDL2_DIR/bin/sdl2-config" || true
           sed -i "s|^prefix=.*|prefix=$SDL2_DIR|" "$SDL2_DIR/bin/sdl2-config"
           cd src-cyxx
+          sed -i 's/-lGL/-lopengl32/g' Makefile
           make CXX=i686-w64-mingw32-g++ \
             CXXFLAGS="-O2 -Wall -D_WIN32_WINNT=0x0601 -DWINVER=0x0601 -DUSE_ZLIB -I. -I/usr/i686-w64-mingw32/include $(sdl2-config --cflags) -I$MIXER_DIR/include/SDL2 -I$MT32_DIR/include" \
-            LDFLAGS="-static-libgcc -static-libstdc++ -L/usr/i686-w64-mingw32/lib -L$MIXER_DIR/lib -L$MT32_DIR/lib" \
-            LIBS="$(sdl2-config --libs) -lSDL2_mixer -lopengl32 -Wl,-Bstatic -lmt32emu -lz -Wl,-Bdynamic"
+            LDFLAGS="-static-libgcc -static-libstdc++ -L/usr/i686-w64-mingw32/lib -L$MIXER_DIR/lib -L$MT32_DIR/lib"
 
       - name: Package Win32 executable and SDL2 DLLs
         run: |
@@ -69,4 +69,3 @@ jobs:
         with:
           name: cyxx-rawgl-gh-sdl2-win32
           path: dist/
-
