@@ -1,0 +1,53 @@
+name: Build Win7 Win32 cyxx-rawgl
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Clone cyxx/rawgl directly
+        run: |
+          gh repo clone cyxx/rawgl src-cyxx -- --depth 1
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Install 32-bit MinGW-w64 cross-compiler and zlib
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-mingw-w64-i686 g++-mingw-w64-i686 libz-mingw-w64-dev make
+
+      - name: Download 32-bit SDL2 2.30.11 MinGW SDK
+        run: |
+          mkdir -p deps
+          gh release download release-2.30.11 -R libsdl-org/SDL -p "SDL2-devel-2.30.11-mingw.tar.gz" -D deps/
+          tar -xzf deps/SDL2-devel-2.30.11-mingw.tar.gz -C deps/
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Compile Win32 rawgl.exe for Windows 7
+        run: |
+          export PATH="${{ github.workspace }}/deps/SDL2-2.30.11/i686-w64-mingw32/bin:$PATH"
+          sed -i 's|/usr/local|/nonexistent|g' deps/SDL2-2.30.11/i686-w64-mingw32/bin/sdl2-config || true
+          sed -i "s|^prefix=.*|prefix=${{ github.workspace }}/deps/SDL2-2.30.11/i686-w64-mingw32|" deps/SDL2-2.30.11/i686-w64-mingw32/bin/sdl2-config
+          cd src-cyxx
+          i686-w64-mingw32-g++ -O2 -Wall -D_WIN32_WINNT=0x0601 -DWINVER=0x0601 -DUSE_ZLIB -I. \
+            -I/usr/i686-w64-mingw32/include $(sdl2-config --cflags) \
+            *.cpp -static-libgcc -static-libstdc++ \
+            -L/usr/i686-w64-mingw32/lib $(sdl2-config --libs) \
+            -lopengl32 -Wl,-Bstatic -lz -Wl,-Bdynamic \
+            -o rawgl.exe
+
+      - name: Package Win32 executable and SDL2.dll
+        run: |
+          mkdir -p dist
+          cp src-cyxx/rawgl.exe dist/
+          cp deps/SDL2-2.30.11/i686-w64-mingw32/bin/SDL2.dll dist/
+
+      - name: Upload Win32 Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cyxx-rawgl-gh-sdl2-win32
+          path: dist/
